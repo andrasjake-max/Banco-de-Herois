@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutants & Masterminds | Banco de Dados de Heróis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="layout-container">
+        <!-- Sidebar -->
+        <aside class="sidebar collapsed" id="appSidebar">
+            <div class="sidebar-header">
+                <h2>Meus Heróis</h2>
+                <button id="sidebarToggle" class="icon-btn" title="Recolher/Expandir">❯</button>
+            </div>
+
+            <div class="sidebar-search">
+                <input type="text" id="sidebarSearch" placeholder="Filtrar heróis...">
+            </div>
+
+            <div class="character-list" id="characterList">
+                <!-- Character Items will be injected here -->
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="action-btn" id="btn-new-hero">Novo Herói</button>
+                <div class="action-row">
+                    <button class="action-btn secondary" id="btn-save-lib">Salvar na Lib</button>
+                </div>
+                <button class="action-btn secondary" id="btn-import-json">Importar JSON</button>
+                <input type="file" id="importFile" accept=".json">
+            </div>
+        </aside>
+
+        <div class="app-container">
+            <!-- Header / Identity -->
+            <header class="hero-header glass-panel">
+                <div class="identity-grid">
+                    <div class="input-group">
+                        <label>Nome do Herói</label>
+                        <input type="text" id="heroName" placeholder="Digite o Codinome...">
+                    </div>
+                    <div class="input-group">
+                        <label>Identidade Secreta</label>
+                        <input type="text" id="realName" placeholder="Nome Real...">
+                    </div>
+                    <div class="input-group">
+                        <label>Nível de Poder (NE)</label>
+                        <input type="number" id="powerLevel" value="10" min="1">
+                    </div>
+                    <div class="pp-display">
+                        <span class="label">Pontos de Poder</span>
+                        <div class="value-box">
+                            <span id="spentPP">0</span> / <span id="totalPP">150</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="main-grid">
+                <!-- Col 1: Defenses Only -->
+                <div class="column">
+                    <section class="glass-panel">
+                        <h2>Iniciativa</h2>
+                        <div class="center-big">
+                            <button id="initiative-display" class="clickable-stat">0</button>
+                        </div>
+                    </section>
+
+                    <section class="glass-panel">
+                        <h2>Pontos Heróicos</h2>
+                        <div class="counter-container">
+                            <button class="counter-btn" id="hp-minus">-</button>
+                            <span id="hero-points-display" class="large-value">1</span>
+                            <button class="counter-btn" id="hp-plus">+</button>
+                        </div>
+                    </section>
+
+                    <section class="glass-panel" id="defenses">
+                        <h2>Defesas <span class="pp-cost" id="defensesCost">0 PP</span></h2>
+
+                        <!-- Toughness (Top Center) -->
+                        <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 1.5rem;">
+                            <label class="label" style="font-size: 1rem; color: var(--accent);">RESISTÊNCIA
+                                (VIG)</label>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span id="def-tough-base" class="base-stat" title="Base (Vigor)">0</span>
+                                <span>+</span>
+                                <input type="number" id="def-tough-misc" class="defense-misc-input" value="0"
+                                    placeholder="Ext"
+                                    style="width: 50px; text-align: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 4px; color: var(--text-main);"
+                                    title="Armadura/Extras">
+                                <span>=</span>
+                                <button id="def-tough-btn" class="clickable-stat-small"
+                                    style="font-size: 2.5rem;">0</button>
+                            </div>
+                            <div id="tough-breakdown"
+                                style="color: var(--text-muted); font-size: 0.7rem; margin-top:0.2rem;">(Base + Extras +
+                                Proteção)</div>
+                        </div>
+
+                        <div class="defense-row">
+                            <label>Esquiva (AGI)</label>
+                            <div class="calc-group">
+                                <span class="base-stat" id="def-dodge-base">0</span> +
+                                <input type="number" class="defense-input" data-def="dodge" value="0">
+                                = <span class="total" id="def-dodge-total">0</span>
+                                <button class="roll-btn" data-label="ESQUIVA">20</button>
+                            </div>
+                        </div>
+                        <div class="defense-row">
+                            <label>Aparar (LUT)</label>
+                            <div class="calc-group">
+                                <span class="base-stat" id="def-parry-base">0</span> +
+                                <input type="number" class="defense-input" data-def="parry" value="0">
+                                = <span class="total" id="def-parry-total">0</span>
+                                <button class="roll-btn" data-label="APARAR">20</button>
+                            </div>
+                        </div>
+                        <div class="defense-row">
+                            <label>Fortitude (VIG)</label>
+                            <div class="calc-group">
+                                <span class="base-stat" id="def-fort-base">0</span> +
+                                <input type="number" class="defense-input" data-def="fort" value="0">
+                                = <span class="total" id="def-fort-total">0</span>
+                                <button class="roll-btn" data-label="FORTITUDE">20</button>
+                            </div>
+                        </div>
+                        <!-- Resistência moved to top -->
+                        <div class="defense-row">
+                            <label>Vontade (PRO)</label>
+                            <div class="calc-group">
+                                <span class="base-stat" id="def-will-base">0</span> +
+                                <input type="number" class="defense-input" data-def="will" value="0">
+                                = <span class="total" id="def-will-total">0</span>
+                                <button class="roll-btn" data-label="VONTADE">20</button>
+                            </div>
+                        </div>
+                    </section>
+
+
+                </div>
+
+                <!-- Col 2: Stats & Skills Tabbed -->
+                <div class="column">
+                    <div class="tab-container glass-panel">
+                        <div class="tab-nav">
+                            <button class="tab-btn active" data-tab="abilities">Habilidades</button>
+                            <button class="tab-btn" data-tab="skills">Perícias</button>
+                            <button class="tab-btn" data-tab="attacks">Ataques</button>
+                        </div>
+
+                        <!-- Tab: Abilities -->
+                        <div class="tab-content active" id="tab-abilities">
+                            <div class="flex-header">
+                                <h2>Habilidades <span class="pp-cost" id="abilitiesCost">0 PP</span></h2>
+                            </div>
+                            <div class="stat-rows">
+                                <!-- Strength -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="str">FORÇA</label>
+                                    <input type="number" class="ability-input" data-stat="str" value="0">
+                                    <button class="roll-btn" data-label="FORÇA">20</button>
+                                </div>
+                                <!-- Stamina -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="sta">VIGOR</label>
+                                    <input type="number" class="ability-input" data-stat="sta" value="0">
+                                    <button class="roll-btn" data-label="VIGOR">20</button>
+                                </div>
+                                <!-- Agility -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="agl">AGILIDADE</label>
+                                    <input type="number" class="ability-input" data-stat="agl" value="0">
+                                    <button class="roll-btn" data-label="AGILIDADE">20</button>
+                                </div>
+                                <!-- Dexterity -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="dex">DESTREZA</label>
+                                    <input type="number" class="ability-input" data-stat="dex" value="0">
+                                    <button class="roll-btn" data-label="DESTREZA">20</button>
+                                </div>
+                                <!-- Fighting -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="fgt">LUTA</label>
+                                    <input type="number" class="ability-input" data-stat="fgt" value="0">
+                                    <button class="roll-btn" data-label="LUTA">20</button>
+                                </div>
+                                <!-- Intellect -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="int">INTELECTO</label>
+                                    <input type="number" class="ability-input" data-stat="int" value="0">
+                                    <button class="roll-btn" data-label="INTELECTO">20</button>
+                                </div>
+                                <!-- Awareness -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="awe">PRONTIDÃO</label>
+                                    <input type="number" class="ability-input" data-stat="awe" value="0">
+                                    <button class="roll-btn" data-label="PRONTIDÃO">20</button>
+                                </div>
+                                <!-- Presence -->
+                                <div class="stat-row">
+                                    <label class="stat-label-interactive" data-info="pre">PRESENÇA</label>
+                                    <input type="number" class="ability-input" data-stat="pre" value="0">
+                                    <button class="roll-btn" data-label="PRESENÇA">20</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab: Skills -->
+                        <div class="tab-content" id="tab-skills">
+                            <section class="glass-panel">
+                                <div class="flex-header">
+                                    <h2>Perícias <span class="pp-cost" id="skillsCost">0 PP</span></h2>
+                                    <button class="add-btn" id="addSkillBtn">+</button>
+                                </div>
+
+                                <div id="skills-header"
+                                    style="display: grid; grid-template-columns: 1fr 60px 70px 60px 40px; text-align: center; margin-bottom: 0.5rem; font-weight: bold; color: var(--accent);">
+                                    <span style="text-align: left;">Perícia</span>
+                                    <span style="text-align: left;">Grad.</span>
+                                    <span style="text-align: left;">Extra</span>
+                                    <span style="text-align: left;">Total</span>
+                                    <span style="text-align: left;">Roll</span>
+                                </div>
+
+                                <div id="static-skills-list">
+                                    <!-- Acrobacia (AGI) -->
+                                    <div class="skill-row static-skill" data-key="acro" data-stat="agl">
+                                        <label class="stat-label-interactive" data-info="acro">ACROBACIA (AGI)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="ACROBACIA">20</button>
+                                    </div>
+                                    <!-- Atletismo (FOR) -->
+                                    <div class="skill-row static-skill" data-key="ath" data-stat="str">
+                                        <label class="stat-label-interactive" data-info="ath">ATLETISMO (FOR)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="ATLETISMO">20</button>
+                                    </div>
+                                    <!-- Combate à Distância (DES) -->
+                                    <div class="skill-row static-skill" data-key="rc" data-stat="dex">
+                                        <label class="stat-label-interactive" data-info="rc">COMBATE À DISTÂNCIA
+                                            (DES)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="COMBATE À DISTÂNCIA">20</button>
+                                    </div>
+                                    <!-- Combate Corpo-a-Corpo (LUT) -->
+                                    <div class="skill-row static-skill" data-key="cc" data-stat="fgt">
+                                        <label class="stat-label-interactive" data-info="cc">COMBATE CORPO-A-CORPO
+                                            (LUT)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="COMBATE CORPO-A-CORPO">20</button>
+                                    </div>
+                                    <!-- Enganação (PRE) -->
+                                    <div class="skill-row static-skill" data-key="dec" data-stat="pre">
+                                        <label class="stat-label-interactive" data-info="dec">ENGANAÇÃO (PRE)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="ENGANAÇÃO">20</button>
+                                    </div>
+                                    <!-- Especialidade (INT) -->
+                                    <div class="skill-row static-skill" data-key="exp" data-stat="int">
+                                        <label class="stat-label-interactive" data-info="exp">ESPECIALIDADE
+                                            (INT)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="ESPECIALIDADE">20</button>
+                                    </div>
+                                    <!-- Furtividade (AGI) -->
+                                    <div class="skill-row static-skill" data-key="ste" data-stat="agl">
+                                        <label class="stat-label-interactive" data-info="ste">FURTIVIDADE (AGI)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="FURTIVIDADE">20</button>
+                                    </div>
+                                    <!-- Intimidação (PRE) -->
+                                    <div class="skill-row static-skill" data-key="intimid" data-stat="pre">
+                                        <label class="stat-label-interactive" data-info="intimid">INTIMIDAÇÃO
+                                            (PRE)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="INTIMIDAÇÃO">20</button>
+                                    </div>
+                                    <!-- Intuição (PRO) -->
+                                    <div class="skill-row static-skill" data-key="ins" data-stat="awe">
+                                        <label class="stat-label-interactive" data-info="ins">INTUIÇÃO (PRO)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="INTUIÇÃO">20</button>
+                                    </div>
+                                    <!-- Investigação (INT) -->
+                                    <div class="skill-row static-skill" data-key="inv" data-stat="int">
+                                        <label class="stat-label-interactive" data-info="inv">INVESTIGAÇÃO (INT)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="INVESTIGAÇÃO">20</button>
+                                    </div>
+                                    <!-- Percepção (PRO) -->
+                                    <div class="skill-row static-skill" data-key="perc" data-stat="awe">
+                                        <label class="stat-label-interactive" data-info="perc">PERCEPÇÃO (PRO)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="PERCEPÇÃO">20</button>
+                                    </div>
+                                    <!-- Persuasão (PRE) -->
+                                    <div class="skill-row static-skill" data-key="pers" data-stat="pre">
+                                        <label class="stat-label-interactive" data-info="pers">PERSUASÃO (PRE)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="PERSUASÃO">20</button>
+                                    </div>
+                                    <!-- Prestidigitação (DES) -->
+                                    <div class="skill-row static-skill" data-key="soh" data-stat="dex">
+                                        <label class="stat-label-interactive" data-info="soh">PRESTIDIGITAÇÃO
+                                            (DES)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="PRESTIDIGITAÇÃO">20</button>
+                                    </div>
+                                    <!-- Tecnologia (INT) -->
+                                    <div class="skill-row static-skill" data-key="tech" data-stat="int">
+                                        <label class="stat-label-interactive" data-info="tech">TECNOLOGIA (INT)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="TECNOLOGIA">20</button>
+                                    </div>
+                                    <!-- Tratamento (INT) -->
+                                    <div class="skill-row static-skill" data-key="treat" data-stat="int">
+                                        <label class="stat-label-interactive" data-info="treat">TRATAMENTO (INT)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="TRATAMENTO">20</button>
+                                    </div>
+                                    <!-- Veículos (DES) -->
+                                    <div class="skill-row static-skill" data-key="veh" data-stat="dex">
+                                        <label class="stat-label-interactive" data-info="veh">VEÍCULOS (DES)</label>
+                                        <input type="number" class="skill-ranks" value="0">
+                                        <input type="number" class="skill-misc" value="0">
+                                        <span class="skill-total">0</span>
+                                        <button class="roll-btn" data-label="VEÍCULOS">20</button>
+                                    </div>
+                                </div>
+
+                                <!-- Custom Skills Section -->
+                                <div id="custom-skills-list" style="margin-top: 1rem;">
+                                    <!-- Custom skills will be added here dynamically -->
+                                </div>
+
+                            </section>
+                        </div>
+
+                        <!-- Tab: Attacks -->
+                        <div class="tab-content" id="tab-attacks">
+                            <div class="flex-header">
+                                <h2>Ataques</h2>
+                                <button class="add-btn" id="addAttackBtn">+</button>
+                            </div>
+                            <div id="attacks-list">
+                                <!-- Attacks injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 3: Tabbed Content -->
+                <div class="column">
+                    <div class="tab-container glass-panel">
+                        <!-- Tab Navigation -->
+                        <div class="tab-nav">
+                            <button class="tab-btn active" data-tab="equip">Equip.</button>
+                            <button class="tab-btn" data-tab="traits">Carac.</button>
+                            <button class="tab-btn" data-tab="bio">Biografia</button>
+                        </div>
+
+
+
+                        <!-- Tab: Equipment -->
+                        <div class="tab-content active" id="tab-equip">
+                            <div class="flex-header">
+                                <h2>Equipamentos <span class="pp-cost" id="equipCost">0 EP</span></h2>
+                                <button class="add-btn" id="addEquipBtn">+</button>
+                            </div>
+                            <div id="equipments-list">
+                                <!-- Equipment injected here -->
+                            </div>
+                            <div class="helper-text"
+                                style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); text-align: right;">
+                                1 PP = 5 EP (Pontos de Equipamento)
+                            </div>
+                        </div>
+
+                        <!-- Tab: Traits (Advantages + Complications) -->
+                        <div class="tab-content" id="tab-traits">
+                            <!-- Advantages moved here -->
+                            <div class="subsection" id="advantages">
+                                <div class="flex-header">
+                                    <h2>Vantagens <span class="pp-cost" id="advantagesCost">0 PP</span></h2>
+                                    <button class="add-btn" id="addAdvantageBtn">+</button>
+                                </div>
+                                <div id="advantages-list">
+                                    <!-- Advantages injected via JS -->
+                                </div>
+                            </div>
+
+                            <hr class="separator">
+
+                            <div class="subsection">
+                                <h2>Complicações</h2>
+                                <textarea id="complications"
+                                    placeholder="Motivações, Inimigos, Fraquezas..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Tab: Biography -->
+                        <div class="tab-content" id="tab-bio">
+                            <div class="input-group">
+                                <label>Histórico</label>
+                                <textarea id="bio-bg" class="bio-text" placeholder="História de origem..."></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>Personalidade</label>
+                                <textarea id="bio-pers" class="bio-text"
+                                    placeholder="Traços, peculiaridades..."></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label>Laços/Conexões</label>
+                                <textarea id="bio-bonds" class="bio-text" placeholder="Aliados, contatos..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Powers Section (Bottom) -->
+            <section class="glass-panel" id="powers-section" style="margin-top: 1.5rem;">
+                <div class="flex-header">
+                    <h2>Poderes <span class="pp-cost" id="powersCost">0 PP</span></h2>
+                    <button class="add-btn" id="addPowerBtn">+</button>
+                </div>
+
+                <div class="pb-layout-container" style="height: 400px;">
+                    <div id="powers-sidebar" class="pb-sidebar">
+                        <!-- Tabs injected here -->
+                    </div>
+                    <div id="powers-content" class="pb-content-pane">
+                        <div
+                            style="display:flex; justify-content:center; align-items:center; height:100%; color: var(--text-muted); font-style: italic;">
+                            Selecione ou adicione um poder.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Templates for dynamic rows -->
+    <template id="attack-template">
+        <div class="attack-card dynamic-card">
+            <div class="attack-header">
+                <input type="text" class="attack-name" placeholder="Nome do Ataque">
+                <div class="attack-roll-group">
+                    <button class="edit-btn">✎</button>
+                    <input type="number" class="attack-bonus" value="0">
+                    <button class="delete-btn">&times;</button>
+                </div>
+            </div>
+            <div class="attack-grid">
+                <div class="input-group">
+                    <label>Dano/Efeito</label>
+                    <input type="text" class="attack-damage" placeholder="Ex: 10 (Fogo)">
+                </div>
+                <div class="input-group">
+                    <label>Resistência</label>
+                    <input type="text" class="attack-resist" placeholder="Ex: Resistência (CD 25)">
+                </div>
+                <div class="input-group full-width">
+                    <label>Descritores</label>
+                    <input type="text" class="attack-desc" placeholder="Ex: Fogo, Magia, Distância">
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="skill-template">
+        <div class="skill-row custom-skill">
+            <!-- Custom Skill: Label like static skills -->
+            <label class="skill-label"></label>
+            <input type="number" class="skill-ranks" value="0" min="0">
+            <input type="number" class="skill-misc" value="0">
+            <span class="skill-total">0</span>
+            <button class="roll-btn">20</button>
+            <button class="delete-btn">&times;</button>
+        </div>
+    </template>
+
+    <template id="advantage-template">
+        <div class="advantage-card dynamic-card">
+            <div class="power-header">
+                <input type="text" class="adv-name" placeholder="Nome da Vantagem">
+                <div class="row-actions">
+                    <span class="label" style="font-size: 0.7rem; vertical-align: middle;">Grad:</span>
+                    <input type="number" class="adv-ranks" value="1" min="1" style="width: 50px; text-align: center;">
+                    <button class="delete-btn">&times;</button>
+                </div>
+            </div>
+            <textarea class="adv-desc" placeholder="Descrição da vantagem..."></textarea>
+        </div>
+    </template>
+
+    <!-- Advantage Builder Modal -->
+    <div class="modal-overlay" id="advantageBuilderModal">
+        <div class="modal-content glass-panel" style="max-width: 550px;">
+            <h2>Adicionar Vantagem</h2>
+
+            <input type="text" id="adv-search" placeholder="Buscar vantagem..."
+                style="width: 100%; margin-bottom: 1rem; padding: 0.5rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 4px;">
+
+            <div class="tab-container modal-tabs" style="margin-bottom: 1rem;">
+                <div class="tab-nav">
+                    <button class="modal-tab-btn active" data-modaltab="adv-geral">Geral</button>
+                    <button class="modal-tab-btn" data-modaltab="adv-combate">Combate</button>
+                    <button class="modal-tab-btn" data-modaltab="adv-pericia">Perícia</button>
+                    <button class="modal-tab-btn" data-modaltab="adv-sorte">Sorte</button>
+                    <button class="modal-tab-btn" data-modaltab="adv-todas">Todas</button>
+                </div>
+
+                <div class="modal-tab-content active" id="mt-adv-geral">
+                    <div class="adv-selection-list" id="adv-list-geral"></div>
+                </div>
+                <div class="modal-tab-content" id="mt-adv-combate">
+                    <div class="adv-selection-list" id="adv-list-combate"></div>
+                </div>
+                <div class="modal-tab-content" id="mt-adv-pericia">
+                    <div class="adv-selection-list" id="adv-list-pericia"></div>
+                </div>
+                <div class="modal-tab-content" id="mt-adv-sorte">
+                    <div class="adv-selection-list" id="adv-list-sorte"></div>
+                </div>
+                <div class="modal-tab-content" id="mt-adv-todas">
+                    <div class="adv-selection-list" id="adv-list-todas"></div>
+                </div>
+            </div>
+
+
+
+            <div class="builder-footer">
+                <div class="modal-actions" style="width: 100%; justify-content: flex-end;">
+                    <button id="ab-cancel" class="danger-btn">Cancelar</button>
+                    <button id="ab-confirm" class="success-btn">Adicionar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skill Builder Modal -->
+    <div class="modal-overlay" id="skillBuilderModal">
+        <div class="modal-content glass-panel" style="max-width: 500px;">
+            <h2>Adicionar Perícia</h2>
+            <div class="builder-grid" style="grid-template-columns: 1fr;">
+                <div class="input-group">
+                    <label>Nome da Perícia</label>
+                    <input type="text" id="sb-name" placeholder="Ex: Conhecimento (História)">
+                </div>
+                <div class="input-group">
+                    <label>Habilidade Base</label>
+                    <select id="sb-ability">
+                        <option value="str">Força (FOR)</option>
+                        <option value="sta">Vigor (VIG)</option>
+                        <option value="agl">Agilidade (AGI)</option>
+                        <option value="dex">Destreza (DES)</option>
+                        <option value="fgt">Luta (LUT)</option>
+                        <option value="int">Intelecto (INT)</option>
+                        <option value="awe">Prontidão (PRO)</option>
+                        <option value="pre">Presença (PRE)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="builder-footer" style="justify-content: flex-end;">
+                <div class="modal-actions">
+                    <button id="sb-cancel" class="danger-btn">Cancelar</button>
+                    <button id="sb-confirm" class="success-btn">Adicionar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <template id="power-template">
+        <div class="power-card dynamic-card">
+            <div class="power-header">
+                <input type="text" class="power-name" placeholder="Nome do Poder">
+                <div class="row-actions">
+                    <span class="label"
+                        style="font-size: 0.7rem; vertical-align: middle; margin-right: 2px;">Graduação:</span>
+                    <input type="number" class="power-rank" value="1" min="1"
+                        style="width: 50px; text-align: center; margin-right: 5px;" placeholder="Rank">
+                    <button class="edit-btn">✎</button>
+                    <button class="delete-btn">&times;</button>
+                </div>
+            </div>
+            <textarea class="power-desc" placeholder="Descrição do efeito..."></textarea>
+            <div class="power-cost-row">
+                <label>Custo:</label>
+                <input type="number" class="power-cost" value="1" min="0">
+            </div>
+        </div>
+    </template>
+
+    <template id="equip-template">
+        <div class="power-card dynamic-card equipment-card">
+            <div class="power-header">
+                <input type="text" class="power-name" placeholder="Nome do Item">
+                <div class="row-actions">
+                    <button class="edit-btn">✎</button>
+                    <button class="delete-btn">&times;</button>
+                </div>
+            </div>
+            <textarea class="power-desc" placeholder="Descrição do item..."></textarea>
+            <div class="power-cost-row">
+                <label>Custo:</label>
+                <input type="number" class="power-cost" value="1" min="0">
+                <span style="font-size: 0.7rem;">EP</span>
+            </div>
+        </div>
+    </template>
+
+    <!-- Power Builder Modal (Multi-Effect Overhaul) -->
+    <div class="modal-overlay" id="powerBuilderModal">
+        <div class="modal-content glass-panel pb-modal-content prototype-theme"
+            style="width: 95vw; max-width: 1200px; height: 90vh;">
+            <div class="flex-header">
+                <h2 id="pb-modal-title">Construtor de Poder Visual</h2>
+                <div class="header-total">Gasto: <span id="pb-total">0</span> <span id="pb-cost-label">PP</span></div>
+            </div>
+
+            <div class="proto-layout">
+                <!-- Palette Sidebar -->
+                <aside class="pb-palette">
+                    <div style="padding-bottom: 0.5rem;">
+                        <input type="text" id="pb-search" placeholder="Buscar efeitos/modificadores..."
+                            style="width: 100%; padding: 0.4rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div class="palette-section">
+                        <button class="accordion-header active" data-target="effects-palette">Efeitos</button>
+                        <div class="accordion-content open" id="effects-palette"></div>
+                    </div>
+
+                    <div class="palette-section">
+                        <button class="accordion-header active" data-target="extras-group">Extras</button>
+                        <div class="accordion-content open" id="extras-group">
+                            <div class="sub-header" data-target="extras-universal">Universal</div>
+                            <div id="extras-universal" class="sub-content"></div>
+
+                            <div class="sub-header" data-target="extras-specific">Específicos</div>
+                            <div id="extras-specific" class="sub-content empty-msg">Selecione um efeito</div>
+                        </div>
+                    </div>
+
+                    <div class="palette-section">
+                        <button class="accordion-header active" data-target="flaws-group">Falhas</button>
+                        <div class="accordion-content open" id="flaws-group">
+                            <div class="sub-header" data-target="flaws-universal">Universal</div>
+                            <div id="flaws-universal" class="sub-content"></div>
+
+                            <div class="sub-header" data-target="flaws-specific">Específicos</div>
+                            <div id="flaws-specific" class="sub-content empty-msg">Selecione um efeito</div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Workspace Canvas -->
+                <main class="pb-workspace">
+                    <div id="pb-canvas" class="canvas-drop-area">
+                        <!-- Power Card(s) appear here -->
+                        <div class="instruction-empty">
+                            Arraste um <strong>Efeito</strong> aqui para começar.<br>
+                            <small>Clique em um efeito para ver modificadores específicos.</small>
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <div class="builder-footer">
+                <div class="modal-actions">
+                    <button id="pb-cancel" class="danger-btn">Cancelar</button>
+                    <button id="pb-confirm" class="success-btn">Confirmar Poder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template for Effect item in Power Builder Accordion -->
+    <template id="pb-effect-template">
+        <div class="accordion-item pb-effect-item">
+            <div class="accordion-header">
+                <span class="effect-header-title">Novo Efeito</span>
+                <div class="effect-header-right">
+                    <span class="effect-cost-summary">0 PP</span>
+                    <button class="remove-effect-btn">&times;</button>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="effect-builder-grid">
+                    <div class="input-group">
+                        <label>Tipo de Efeito</label>
+                        <div class="pbe-type-container dropdown-container">
+                            <!-- JS will inject input and options -->
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Graduação</label>
+                        <input type="number" class="pbe-rank" value="1" min="1">
+                    </div>
+                    <div class="input-group full-width">
+                        <label>Descrição do Efeito</label>
+                        <textarea class="pbe-desc" placeholder="Detalhes específicos deste efeito..."
+                            style="height: 60px;"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Custo Base</label>
+                        <input type="number" class="pbe-base" value="1" min="1">
+                    </div>
+
+                    <!-- Technical Parameters -->
+                    <div class="input-group full-width"
+                        style="margin-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.5rem;">
+                        <small
+                            style="color: var(--accent); opacity: 0.8; font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.5px;">Informações
+                            Técnicas</small>
+                    </div>
+                    <div class="input-group">
+                        <label>Ação</label>
+                        <select class="pbe-action">
+                            <option value="Padrão">Padrão</option>
+                            <option value="Movimento">Movimento</option>
+                            <option value="Livre">Livre</option>
+                            <option value="Reação">Reação</option>
+                            <option value="Nenhuma">Nenhuma</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Alcance</label>
+                        <select class="pbe-range">
+                            <option value="Pessoal">Pessoal</option>
+                            <option value="Perto">Perto</option>
+                            <option value="À Distância">À Distância</option>
+                            <option value="Percepção">Percepção</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Duração</label>
+                        <select class="pbe-duration">
+                            <option value="Instantâneo">Instantâneo</option>
+                            <option value="Sustentado">Sustentado</option>
+                            <option value="Contínuo">Contínuo</option>
+                            <option value="Permanente">Permanente</option>
+                        </select>
+                    </div>
+                    <div class="input-group full-width">
+                        <label>Resistência</label>
+                        <input type="text" class="pbe-resist" placeholder="Ex: Vontade (CD 20) ou Nenhuma">
+                    </div>
+
+                    <!-- Modifiers for this specific effect -->
+                    <div class="input-group full-width">
+                        <label>Extras</label>
+                        <div class="modifier-row">
+                            <div class="pbe-extra-container dropdown-container" style="flex: 1;">
+                                <!-- JS injects input -->
+                            </div>
+                            <button class="add-extra-btn-small">Add</button>
+                        </div>
+                    </div>
+                    <div class="input-group full-width">
+                        <label>Falhas</label>
+                        <div class="modifier-row">
+                            <div class="pbe-flaw-container dropdown-container" style="flex: 1;">
+                                <!-- JS injects input -->
+                            </div>
+                            <button class="add-flaw-btn-small">Add</button>
+                        </div>
+                    </div>
+                    <div class="input-group full-width">
+                        <div class="active-modifiers-container pbe-modifiers-list">
+                            <!-- Tags here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Attack Builder Modal -->
+    <div class="modal-overlay" id="attackBuilderModal">
+        <div class="modal-content glass-panel" style="max-width: 500px;">
+            <h2>Criador de Ataques</h2>
+            <div class="builder-grid" style="grid-template-columns: 1fr;">
+                <div class="input-group">
+                    <label>Nome do Ataque</label>
+                    <input type="text" id="atb-name" placeholder="Ex: Soco de Fogo">
+                </div>
+                <div class="input-group">
+                    <label>Bônus de Ataque</label>
+                    <input type="number" id="atb-bonus" value="0">
+                </div>
+                <div class="input-group">
+                    <label>Dano / Efeito</label>
+                    <input type="text" id="atb-damage" placeholder="Ex: 10 (Fogo)">
+                </div>
+                <div class="input-group">
+                    <label>Resistência</label>
+                    <input type="text" id="atb-resist" placeholder="Ex: Esquiva (CD 20)">
+                </div>
+                <div class="input-group">
+                    <label>Descritores</label>
+                    <input type="text" id="atb-desc" placeholder="Ex: Fogo, Magia">
+                </div>
+            </div>
+            <div class="builder-footer" style="justify-content: flex-end;">
+                <div class="modal-actions">
+                    <button id="atb-cancel" class="danger-btn">Cancelar</button>
+                    <button id="atb-confirm" class="success-btn">Adicionar Ataque</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <!-- Roll Result Popup -->
+    <div id="roll-popup" class="glass-panel">
+        <h3 id="roll-title">Roll Result</h3>
+        <div id="roll-value">20</div>
+        <div id="roll-detail">d20 (15) + Mod (5)</div>
+    </div>
+
+    <!-- Equipment Builder Modal -->
+    <div class="modal-overlay" id="equipBuilderModal">
+        <div class="modal-content glass-panel">
+            <h2>Criador de Equipamentos</h2>
+            <div class="builder-grid">
+                <div class="input-group full-width">
+                    <label>Selecionar Item de Exemplo</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <select id="eb-item-select">
+                            <option value="">-- Personalizado --</option>
+                            <!-- Populated via JS -->
+                        </select>
+                        <input type="text" id="eb-name" placeholder="Nome do Equipamento">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Custo total em EP</label>
+                    <input type="number" id="eb-cost" value="1" min="1">
+                </div>
+
+                <div class="input-group full-width">
+                    <label>Descrição & Atributos</label>
+                    <textarea id="eb-desc" placeholder="Ex: Dano 3, Alcance 5..."></textarea>
+                </div>
+            </div>
+
+            <div class="builder-footer">
+                <div class="cost-preview">
+                    Custo Total: <span id="eb-total">1</span> EP
+                </div>
+                <div class="modal-actions">
+                    <button id="eb-cancel" class="danger-btn">Cancelar</button>
+                    <button id="eb-confirm" class="success-btn">Adicionar Equipamento</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal-content glass-panel" style="max-width: 500px;">
+            <h2 id="infoTitle">Título</h2>
+            <div id="infoContent" style="white-space: pre-wrap; line-height: 1.6; color: var(--text-muted);">
+                <!-- Content -->
+            </div>
+            <div class="builder-footer" style="justify-content: flex-end;">
+                <button id="infoClose" class="success-btn">Fechar</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

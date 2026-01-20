@@ -1,0 +1,25 @@
+Reading effects from c:\Users\Dell5515\MnM\effects.json...
+Loaded 40 effects.
+Loaded keys: AFLIÇÃO, ALONGAMENTO, AMBIENTE, CAMUFLAGEM, CARACTERÍSTICA, CARACTERÍSTICA AUMENTADA, COMPREENDER, COMUNICAÇÃO, CONTROLE DA SORTE, CRESCIMENTO
+Reading rules from c:\Users\Dell5515\MnM\effect_rules.js...
+Loaded rules from effect_rules.js (overwriting effects.json duplicates).
+Final Map Check:
+Map contains 'ALONGAMENTO'
+Map contains 'CAMUFLAGEM'
+Map contains 'RÁPIDO'
+Map contains 'REGENERAÇÃO'
+Map contains 'INTANGÍVEL'
+Map contains 'NADAR'
+Reading script from c:\Users\Dell5515\MnM\script.js...
+DEBUG: Found in script -> Name: 'Alongamento', Key: 'ALONGAMENTO'
+DEBUG: Found in script -> Name: 'Camuflagem', Key: 'CAMUFLAGEM'
+Skipping: 'Efeito Alternativo' -> Key: 'EFEITO ALTERNATIVO' (Not found in map)
+Skipping: 'Efeito Alternativo' -> Key: 'EFEITO ALTERNATIVO' (Not found in map)
+Skipping: 'Efeito Alternativo' -> Key: 'EFEITO ALTERNATIVO' (Not found in map)
+Skipping: 'Efeito Alternativo' -> Key: 'EFEITO ALTERNATIVO' (Not found in map)
+
+Update Summary:
+Updated: 40 effects.
+Not Matched/Skipped: 4
+
+Successfully wrote updates to c:\Users\Dell5515\MnM\script.js
