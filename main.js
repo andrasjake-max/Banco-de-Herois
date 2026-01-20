@@ -71,7 +71,7 @@ ipcMain.handle('lib:save', async (event, { filename, data }) => {
     const fullPath = path.join(dir, `${safeName}.json`);
 
     await fs.promises.writeFile(fullPath, JSON.stringify(data, null, 2));
-    return { success: true, filename: `${safeName}.json` };
+    return { success: true, filename: `${safeName}.json`, fullPath };
 });
 
 ipcMain.handle('lib:delete', async (event, filename) => {

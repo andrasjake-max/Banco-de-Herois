@@ -1011,9 +1011,9 @@
                 powerLevel: elements.powerLevel.value,
                 complications: elements.complications.value,
                 // Bio Fields
-                bioBg: document.getElementById('bio-bg').value,
-                bioPers: document.getElementById('bio-pers').value,
-                bioBonds: document.getElementById('bio-bonds').value
+                bioBg: document.getElementById('bio-bg')?.value || "",
+                bioPers: document.getElementById('bio-pers')?.value || "",
+                bioBonds: document.getElementById('bio-bonds')?.value || ""
             },
             stats: {},
             defenses: {},
@@ -1107,12 +1107,14 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
         // UI Feedback
-        elements.saveStatus.textContent = "Salvo!";
-        elements.saveStatus.style.opacity = 1;
-        setTimeout(() => {
-            elements.saveStatus.textContent = "Autosave ativo";
-            elements.saveStatus.style.opacity = 0.5;
-        }, 2000);
+        if (elements.saveStatus) {
+            elements.saveStatus.textContent = "Salvo!";
+            elements.saveStatus.style.opacity = 1;
+            setTimeout(() => {
+                elements.saveStatus.textContent = "Autosave ativo";
+                elements.saveStatus.style.opacity = 0.5;
+            }, 2000);
+        }
     }
 
     function loadData(data = null) {
@@ -3676,7 +3678,7 @@
                 const result = await window.electronAPI.saveToLibrary(name, charData);
                 console.log("Save result:", result);
                 renderSidebar();
-                alert("Salvo em: " + result);
+                alert("Salvo em: " + (result.fullPath || result.filename));
             } catch (err) {
                 console.error("Failed to save to library via electronAPI:", err);
                 alert("Erro ao salvar arquivo: " + err.message);
